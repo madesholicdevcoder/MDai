@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chatbot – Pro UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --main-bg: #21222C;
+      --main-fg: #F2F3FB;
+      --accent: #4E8EFF;
+      --bot-msg-bg: #282A36;
+      --user-msg-bg: #4E8EFF;
+      --user-msg-fg: #fff;
+      --input-bg: #252526;
+      --header-shadow: 0 4px 32px rgba(45,86,255,0.16);
+      --pro-rad: 14px;
+      --pro-shadow: 0 2px 28px rgba(46,46,75,0.10);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--main-bg);
+      color: var(--main-fg);
+      font-family: 'Segoe UI', 'Ubuntu', 'Roboto', 'sans-serif';
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-root {
+      width: 390px;
+      background: var(--bot-msg-bg);
+      border-radius: var(--pro-rad);
+      box-shadow: var(--pro-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+      max-height: 86vh;
+    }
+    .chat-header {
+      background: var(--main-bg);
+      padding: 1.2em 1.5em;
+      box-shadow: var(--header-shadow);
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.25em;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #23263a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header .title {
+      font-weight: 600;
+      color: var(--main-fg);
+      flex: 1 1 0%;
+      text-align: left;
+    }
+    .chat-header button {
+      background: none;
+      color: var(--main-fg);
+      border: none;
+      font-size: 1.15em;
+      cursor: pointer;
+      transition: color 0.2s;
+      margin-left: 10px;
+    }
+    .chat-area {
+      flex: 1 1 0%;
+      padding: 18px 17px 8px 17px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--bot-msg-bg);
+    }
+    .msg {
+      margin-bottom: 18px;
+      max-width: 88%;
+      word-break: break-word;
+      border-radius: 1.1em;
+      padding: 11px 16px;
+      font-size: 1em;
+      line-height: 1.52em;
+      box-shadow: 0 1.5px 4px rgba(30,34,56,0.08);
+    }
+    .msg.user {
+      background: var(--user-msg-bg);
+      color: var(--user-msg-fg);
+      align-self: flex-end;
+      border-bottom-right-radius: 2.7em;
+      border-bottom-left-radius: 1.1em;
+    }
+    .msg.bot {
+      background: #262731;
+      color: var(--main-fg);
+      align-self: flex-start;
+      border-bottom-left-radius: 2.7em;
+      border-bottom-right-radius: 1.1em;
+    }
+    .chat-form {
+      display: flex;
+      gap: 0.7em;
+      padding: 10px 13px 13px 13px;
+      background: var(--main-bg);
+      border-top: 1px solid #23263a;
+    }
+    .chat-form input {
+      flex: 1 1 0%;
+      font-size: 1em;
+      padding: 12px 13px;
+      background: var(--input-bg);
+      color: var(--main-fg);
+      border: none;
+      border-radius: 1.1em;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-form button {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1em;
+      border: none;
+      border-radius: 0.9em;
+      padding: 10px 21px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(45,86,255,0.16);
+      transition: background 0.22s;
+    }
+    .chat-form button:active {
+      background: #285db6;
+    }
+    .chat-credits {
+      text-align: center;
+      font-size: 0.91em;
+      opacity: 0.65;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      padding: 0 10px;
+      line-height: 1.4em;
+    }
+    @media (max-width:540px) {
+      .chat-root { width: 99vw; max-width: 100vw; min-height: 89vh;}
+    }
+  </style>
+</head>
+<body>
+  <main class="chat-root">
+    <div class="chat-header">
+      <span class="title">🗨️ Pro AI Chat</span>
+      <button title="Toggle light/dark mode" id="toggleMode">🌙</button>
+    </div>
+    <div class="chat-area" id="chatArea">
+      <div class="msg bot">Hello 👋 I’m your AI Assistant.<br>How can I help?</div>
+    </div>
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <input type="text" id="userInput" placeholder="Type your message..." required autocomplete="off"/>
+      <button type="submit">Send</button>
+    </form>
+    <div class="chat-credits">Powered by OpenAI API.<br><span style="font-size:0.97em">Front-end only, Replit-style UI.</span></div>
+  </main>
+  <script>
+    // 1. SET YOUR OPENAI API KEY BELOW
+    const OPENAI_API_KEY = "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";
+    // 2. (Optional) Set model name. "gpt-3.5-turbo" works for most API keys.
+    const MODEL_NAME = "gpt-3.5-turbo";
+    //
+    const chatArea = document.getElementById('chatArea');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const toggleMode = document.getElementById('toggleMode');
+    let darkMode = true;
+    // Local session for context:
+    let messages = [
+      {role:'system', content: 'You are a helpful, friendly, and concise assistant.'}
+    ];
+    // Mode toggle
+    toggleMode.onclick = function () {
+      darkMode = !darkMode;
+      document.body.style.background = darkMode? "#21222C" : "#F4F6FB";
+      document.querySelector('.chat-root').style.background = darkMode? "#282A36" : "#f8f9ff";
+      toggleMode.textContent= darkMode? "🌙":"☀️";
+      document.querySelector('.chat-header').style.background = darkMode? "#21222C":"#F4F6FB";
+      chatArea.style.background = darkMode? "#282A36" : "#f8f9ff";
+      document.querySelector('.chat-form').style.background = darkMode? "#21222C":"#F4F6FB";
+      document.querySelectorAll('.msg.bot').forEach(el=>{
+        el.style.background = darkMode? "#262731":"#e5eefa";
+        el.style.color = darkMode? "#F2F3FB" : "#20223b";
+      });
+      document.querySelectorAll('.msg.user').forEach(el=>{
+        el.style.background = darkMode? "#4E8EFF":"#41a4ff";
+        el.style.color = "#fff";
+      });
+    };
+    // Render a chat message
+    function renderMsg(msg, sender='bot') {
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.innerHTML = msg;
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+    // Disable/enable input
+    function setInputDisabled(disabled) {
+      userInput.disabled = disabled;
+      chatForm.querySelector('button[type=submit]').disabled = disabled;
+    }
+    // Handle submit
+    chatForm.onsubmit = async function(e) {
+      e.preventDefault();
+      const q = userInput.value.trim();
+      if(!q) return;
+      renderMsg(q, 'user');
+      messages.push({role:'user', content: q});
+      userInput.value = '';
+      setInputDisabled(true);
+      renderMsg('<i>Thinking…</i>', 'bot');
+      // API call
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + OPENAI_API_KEY
+          },
+          body: JSON.stringify({
+            model: MODEL_NAME,
+            messages: messages
+          })
+        });
+        const data = await res.json();
+        const choices = data.choices;
+        chatArea.removeChild(chatArea.lastChild); // remove 'Thinking…'
+        let reply = (choices && choices[0] && choices[0].message && choices[0].message.content)
+          ? choices[0].message.content.replace(/
+/g,"<br>")
+          : "Sorry, I couldn't process that.";
+        renderMsg(reply, 'bot');
+        messages.push({role: 'assistant', content: choices[0].message.content});
+      } catch (err) {
+        chatArea.removeChild(chatArea.lastChild);
+        renderMsg('<span style="color:#ff5151">Error: Check your API key or internet connection.</span>', 'bot');
+      }
+      setInputDisabled(false);
+      userInput.focus();
+    };
+    // Send on enter
+    userInput.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+    // Initial color mode
+    toggleMode.onclick();
+  </script>
+</body>
+</html>
